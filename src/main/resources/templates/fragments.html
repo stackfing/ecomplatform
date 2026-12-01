@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title th:text="${title} + ' · Ops'">Ops</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="nav(section)" class="nav" aria-label="Main navigation">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m8 15 4-8 4 8M9.5 12h5"/></svg></span>
+        <span>Ops Center</span>
+    </a>
+    <div class="nav-links">
+        <a th:classappend="${section == 'dashboard'} ? 'active'" th:href="@{/}">Overview</a>
+        <a th:classappend="${section == 'products'} ? 'active'" th:href="@{/products}">Products</a>
+        <a th:classappend="${section == 'seo'} ? 'active'" th:href="@{/seo}">SEO</a>
+        <a th:classappend="${section == 'contents'} ? 'active'" th:href="@{/contents}">Content</a>
+        <a th:classappend="${section == 'feed'} ? 'active'" th:href="@{/feed}">Feed</a>
+        <a th:classappend="${section == 'system'} ? 'active'" th:href="@{/system}">System</a>
+    </div>
+    <span class="environment"><i></i> Local workspace</span>
+    <form th:action="@{/logout}" method="post"><button class="nav-logout" aria-label="Log out">Log out <span aria-hidden="true">↗</span></button></form>
+</nav>
+</body>
+</html>

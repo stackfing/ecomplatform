@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Action failed')}"></head>
+<body><nav th:replace="~{fragments :: nav('')}"></nav><main><section class="panel error-panel"><p class="eyebrow">ACTION INTERRUPTED</p><h1>Action could not be completed</h1><p class="alert" th:text="${message}">Error</p><p class="muted" th:text="${path}">path</p><a class="button" th:href="@{/}">← Back to overview</a></section></main></body></html>

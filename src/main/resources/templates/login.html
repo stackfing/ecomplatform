@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Sign in · Ops</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="login-page">
+<main class="login-card">
+    <div class="login-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="m8 15 4-8 4 8M9.5 12h5"/></svg></span><span>Ops Center</span></div>
+    <p class="eyebrow">OMNICHANNEL OPERATIONS</p><h1>Welcome back</h1><p class="muted">Sign in to manage your content and commerce workflows.</p>
+    <p class="alert" th:if="${param.error}">Invalid username or password.</p>
+    <p class="notice" th:if="${param.logout}">You have signed out securely.</p>
+    <form th:action="@{/login}" method="post">
+        <label>Username<input name="username" autocomplete="username" required autofocus placeholder="Enter your username"></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+        <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="login-foot"><i class="queue-dot"></i> Secure local workspace</p>
+</main>
+</body></html>

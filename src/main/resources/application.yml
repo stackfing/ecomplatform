@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: omnichannel-ops
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/omnichannel_ops?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+
+server:
+  port: ${PORT:8080}
+
+app:
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:}
+  shopify:
+    enabled: ${SHOPIFY_ENABLED:false}
+    shop-domain: ${SHOPIFY_SHOP_DOMAIN:}
+    access-token: ${SHOPIFY_ACCESS_TOKEN:}
+    api-version: ${SHOPIFY_API_VERSION:2024-10}
+    webhook-secret: ${SHOPIFY_WEBHOOK_SECRET:}
+  modelhub:
+    minimum-score: ${MODELHUB_MINIMUM_SCORE:70.0}
+    lease-minutes: ${MODELHUB_LEASE_MINUTES:10}
+    max-automatic-rounds: ${MODELHUB_MAX_AUTOMATIC_ROUNDS:2}
+  integrations:
+    max-attempts: 3
+    min-interval-ms: 500
+
+logging:
+  level:
+    com.ops: INFO

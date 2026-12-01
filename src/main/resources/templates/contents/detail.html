@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Content comparison')}"></head>
+<body><nav th:replace="~{fragments :: nav('contents')}"></nav><main>
+<a class="back-link" th:href="@{/contents}">← Back to review inbox</a>
+<header class="page-header detail-header"><div><p class="eyebrow" th:text="|CONTENT / ${content.type}|">CONTENT</p><h1 th:text="${content.title}">Content</h1><p class="page-description detail-meta"><span class="status" th:attr="data-status=${content.status}" th:text="${content.status}">STATUS</span><span>Generation round <strong th:text="${content.generationRound}">1</strong></span><span>Created <time th:datetime="${content.createdAt}" th:text="${#temporals.format(content.createdAt, 'yyyy-MM-dd HH:mm')}">date</time></span></p></div>
+<div class="actions"><form th:if="${content.status.name() == 'FINALIZED'}" th:action="@{/contents/{id}/approve(id=${content.id})}" method="post"><button class="primary">Approve after review <span aria-hidden="true">✓</span></button></form>
+<form th:if="${content.status.name() == 'APPROVED' && content.productId != null && content.type.name() == 'PRODUCT_PAGE'}" th:action="@{/contents/{id}/publish(id=${content.id})}" method="post"><button class="primary">Publish to Shopify <span aria-hidden="true">↗</span></button></form></div></header>
+<p class="notice" th:if="${param.publish}">Shopify publication queued. Track it under System → Recent jobs.</p>
+<p class="notice selection-notice" th:if="${content.selectionReason != null}"><strong>Selection reason</strong><span th:text="${content.selectionReason}">reason</span></p>
+<section th:if="${diff != null}" class="panel"><div class="section-heading"><div><p class="panel-kicker">SIDE-BY-SIDE REVIEW</p><h2>Version differences</h2></div></div><p class="muted diff-legend"><span class="legend-delete">Red strikethrough: selected version</span><span class="legend-insert">Green underline: compared version</span></p><div class="diff"><span th:each="part : ${diff}" th:classappend="${part.kind}" th:text="${part.text}">text</span></div></section>
+<div class="version-grid">
+<article class="version" th:classappend="${view.variant.id == content.selectedVariantId} ? 'selected-version'" th:each="view : ${versions}">
+<div class="section-heading"><div><p class="panel-kicker">MODEL VERSION</p><h2 th:text="${view.variant.modelName}">Model</h2></div><span class="status" th:attr="data-status=${view.variant.id == content.selectedVariantId ? 'SELECTED' : 'ROUND'}" th:text="${view.variant.id == content.selectedVariantId ? 'SELECTED' : 'ROUND ' + view.variant.generationRound}">ROUND</span></div>
+<div th:if="${view.evaluation != null}" class="scores">
+<strong><span th:text="${#numbers.formatDecimal(view.evaluation.totalScore, 1, 1)}">0</span><small>/100</small></strong>
+<span th:text="|Human ${#numbers.formatDecimal(view.evaluation.humanScore, 1, 0)}|">Human</span>
+<span th:text="|SEO ${#numbers.formatDecimal(view.evaluation.seoScore, 1, 0)}|">SEO</span>
+<span th:text="|GEO ${#numbers.formatDecimal(view.evaluation.geoScore, 1, 0)}|">GEO</span>
+<span th:text="|Readability ${#numbers.formatDecimal(view.evaluation.readabilityScore, 1, 0)}|">Readability</span>
+<span class="compliance-score" th:attr="data-compliant=${view.evaluation.compliant}" th:text="${view.evaluation.compliant ? '✓ Compliant' : '✕ Compliance rejected'}">Compliance</span>
+</div>
+<p th:if="${view.run != null}" class="run-meta" th:text="|${view.run.durationMs} ms · ${view.run.tokenCount} tokens · cost ${view.run.cost}|">run</p>
+<pre class="content-body" th:text="${view.variant.body}">content</pre>
+<details class="scoring-details" th:if="${view.evaluation != null}"><summary>Scoring comments <span aria-hidden="true">＋</span></summary><pre th:text="${view.evaluation.comments}">comments</pre></details>
+<form class="select-version-form" th:if="${view.evaluation != null && view.evaluation.compliant && view.variant.id != content.selectedVariantId}" th:action="@{/contents/{id}/select(id=${content.id})}" method="post">
+<input type="hidden" name="variantId" th:value="${view.variant.id}"><label>Selection reason<input name="reason" placeholder="Why is this version a better choice?"></label><button>Select this version</button></form>
+</article>
+</div>
+<div class="empty-version panel" th:if="${#lists.isEmpty(versions)}"><span class="loading-indicator" aria-hidden="true"></span><h2>Waiting for local execution clients</h2><p class="muted">The selected models will appear here after a client claims and returns its job.</p><a class="text-link" th:href="@{/system}">Manage execution clients →</a></div>
+</main></body></html>

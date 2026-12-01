@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Review inbox')}"></head>
+<body class="inbox-page">
+<nav th:replace="~{fragments :: nav('contents')}"></nav>
+<main class="inbox-main">
+<div class="inbox-shell">
+<aside class="review-sidebar" aria-label="Content review filters">
+    <a class="inbox-root" th:classappend="${filter == 'all'} ? 'active'" th:href="@{/contents}">
+        <svg class="inbox-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16l1.5 9v4h-19v-4l1.5-9Z"/><path d="M3 14.5h5l1.5 2h5l1.5-2h5"/></svg>
+        <span>Review inbox</span>
+        <span class="count-badge count-badge-accent" th:text="${totalCount}">0</span>
+        <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </a>
+    <div class="inbox-type-links">
+        <a class="inbox-filter" th:classappend="${filter == 'articles'} ? 'active'" th:href="@{/contents(filter='articles')}">
+            <svg class="inbox-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+            <span>Articles</span><span class="count-badge count-badge-accent" th:text="${articleCount}">0</span>
+        </a>
+        <a class="inbox-filter" th:classappend="${filter == 'products'} ? 'active'" th:href="@{/contents(filter='products')}">
+            <svg class="inbox-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18M9 15h12M15 9v12"/></svg>
+            <span>Product pages</span><span class="count-badge" th:text="${productPageCount}">0</span>
+        </a>
+    </div>
+    <div class="inbox-workflow">
+        <p class="sidebar-label">Workflow</p>
+        <a class="workflow-link" th:classappend="${filter == 'review'} ? 'active'" th:href="@{/contents(filter='review')}">
+            <span>Needs review</span><span class="workflow-count" th:text="${reviewCount}">0</span>
+        </a>
+        <a class="workflow-link" th:classappend="${filter == 'attention'} ? 'active'" th:href="@{/contents(filter='attention')}">
+            <span>Needs attention</span><span class="workflow-count" th:text="${attentionCount}">0</span>
+        </a>
+        <a class="workflow-link" th:classappend="${filter == 'approved'} ? 'active'" th:href="@{/contents(filter='approved')}">
+            <span>Approved</span><span class="workflow-count" th:text="${approvedCount}">0</span>
+        </a>
+    </div>
+    <div class="sidebar-footer">
+        <span><i class="queue-dot"></i> Local model queue</span>
+        <a th:href="@{/system}">Manage execution clients <span aria-hidden="true">↗</span></a>
+    </div>
+</aside>
+<section class="inbox-content">
+    <header class="inbox-header">
+        <div><p class="eyebrow">MODELHUB / CONTENT</p><h1 th:text="${filterTitle}">Review inbox</h1>
+            <p>Compare model versions, check quality scores, and approve content for publication.</p></div>
+        <span class="inbox-total"><strong th:text="${filteredCount}">0</strong> shown</span>
+    </header>
+    <details class="composer">
+        <summary><span><b aria-hidden="true">＋</b> Create multi-model task</span><span class="composer-hint">Queue work for local execution clients</span></summary>
+        <form th:action="@{/contents}" method="post" class="form-grid">
+            <label>Title / topic<input name="title" required></label>
+            <label>Type<select name="type"><option th:each="type : ${types}" th:value="${type}" th:text="${type}">BLOG</option></select></label>
+            <label>Target keywords (comma separated)<input name="targetKeyword"></label>
+            <label>Target page<input name="targetPage"></label>
+            <label>Product (required for product-page writeback)<select name="productId"><option value="">None</option><option th:each="product : ${products}" th:value="${product.id}" th:text="${product.title}">Product</option></select></label>
+            <label>Prompt template<select name="promptTemplateId"><option value="">Latest ARTICLE template</option><option th:each="prompt : ${prompts}" th:value="${prompt.id}" th:text="${prompt.purpose + ' v' + prompt.version}">ARTICLE</option></select></label>
+            <label>Models (comma separated)<input name="models" placeholder="codex,antigravity" required></label>
+            <button class="primary">Create and queue</button>
+        </form>
+    </details>
+    <section class="review-list" aria-label="Content tasks">
+        <div class="review-list-heading"><h2>Latest content</h2><span>Newest first · up to 100 tasks</span></div>
+        <div class="empty-inbox" th:if="${#lists.isEmpty(contents)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16l1.5 9v4h-19v-4l1.5-9Z"/><path d="M3 14.5h5l1.5 2h5l1.5-2h5"/></svg>
+            <h2>Nothing here yet</h2><p>No content matches this filter. Choose another category or create a new task.</p>
+            <a th:if="${filter != 'all'}" th:href="@{/contents}">View all content</a>
+        </div>
+        <div class="review-rows">
+            <a class="review-row" th:each="item : ${contents}" th:href="@{/contents/{id}(id=${item.id})}">
+                <span class="review-type-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+                </span>
+                <span class="review-row-body">
+                    <span class="review-row-title"><strong th:text="${item.title}">Content title</strong><span class="status" th:attr="data-status=${item.status}" th:text="${item.status}">STATUS</span></span>
+                    <span class="review-row-meta"><span th:text="${item.type}">BLOG</span><span>Round <span th:text="${item.generationRound}">1</span></span><time th:datetime="${item.createdAt}" th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">date</time></span>
+                    <span class="review-reason" th:if="${item.selectionReason != null}" th:text="${item.selectionReason}">Selection reason</span>
+                </span>
+                <span class="review-open">Open review <span aria-hidden="true">→</span></span>
+            </a>
+        </div>
+    </section>
+</section>
+</div>
+</main>
+</body></html>

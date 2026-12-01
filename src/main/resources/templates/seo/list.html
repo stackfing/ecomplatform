@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('SEO')}"></head>
+<body><nav th:replace="~{fragments :: nav('seo')}"></nav><main>
+<header class="page-header"><div><p class="eyebrow">SHOPIFY / ENGLISH SEO</p><h1>Search opportunities</h1><p class="page-description">Build your English keyword library, assign target pages, and generate optimized content with local models.</p></div></header>
+<section class="panel form-panel"><div class="section-heading"><div><p class="panel-kicker">NEW OPPORTUNITY</p><h2>Add keyword</h2></div></div><form th:action="@{/seo/keywords}" method="post" class="form-grid keyword-form">
+<label>Keyword<input name="phrase" required placeholder="e.g. ergonomic office chair"></label><label>Target page URL<input type="url" name="targetPage" placeholder="https://your-shop.com/pages/topic"></label>
+<button class="primary">Add keyword</button></form></section>
+<section class="panel table-panel"><div class="section-heading"><div><p class="panel-kicker">KEYWORD LIBRARY</p><h2>English keywords</h2></div><span class="panel-meta" th:text="|${#lists.size(keywords)} keywords|">0 keywords</span></div>
+<table><thead><tr><th>Keyword</th><th>Target page</th><th>Engine</th><th>Generate article</th></tr></thead>
+<tbody><tr th:each="keyword : ${keywords}"><td><span class="table-primary" th:text="${keyword.phrase}">keyword</span></td>
+<td><a class="truncate-link" th:if="${keyword.targetPage != null}" th:href="${keyword.targetPage}" th:text="${keyword.targetPage}">page</a><span class="muted" th:if="${keyword.targetPage == null}">Not assigned</span></td>
+<td><span class="engine-label" th:text="${keyword.searchEngine}">google</span></td><td><form th:action="@{/seo/keywords/{id}/generate(id=${keyword.id})}" method="post" class="inline-form">
+<input name="models" placeholder="codex,antigravity" aria-label="Models" required><button>Start generation <span aria-hidden="true">→</span></button></form></td></tr></tbody></table>
+<div class="empty-table" th:if="${#lists.isEmpty(keywords)}"><p>No keywords yet.</p><span>Add a search opportunity above to begin.</span></div></section>
+</main></body></html>

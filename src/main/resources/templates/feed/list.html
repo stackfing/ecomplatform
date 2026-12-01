@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Feed diagnostics')}"></head>
+<body><nav th:replace="~{fragments :: nav('feed')}"></nav><main>
+<header class="page-header"><div><p class="eyebrow">GOOGLE / MERCHANT FEED</p><h1>Feed diagnostics</h1><p class="page-description">Find local product-data issues, apply safe field optimizations, and track resolutions.</p></div>
+<form th:action="@{/feed/scan}" method="post"><button class="primary">Queue full scan <span aria-hidden="true">↻</span></button></form></header>
+<p class="notice" th:if="${param.scan}">Feed scan queued. Results will appear after the background job completes.</p>
+<section class="panel table-panel"><div class="section-heading"><div><p class="panel-kicker">OPEN ISSUES</p><h2>Latest scan</h2></div><span class="panel-meta" th:text="|${#lists.size(issues)} open issues|">0 issues</span></div>
+<table><thead><tr><th>Product</th><th>Severity</th><th>Issue</th><th>Recommendation</th><th>Actions</th></tr></thead>
+<tbody><tr th:each="issue : ${issues}"><td><span class="table-primary" th:text="${products[issue.productId] == null ? issue.productId : products[issue.productId].title}">Product</span></td>
+<td><span class="status" th:attr="data-status=${issue.severity}" th:text="${issue.severity}">HIGH</span></td><td><code th:text="${issue.issueType}">MISSING</code></td><td class="recommendation" th:text="${issue.message}">message</td>
+<td class="actions"><form th:action="@{/feed/products/{id}/optimize(id=${issue.productId})}" method="post"><button>Optimize local fields</button></form>
+<form th:action="@{/feed/issues/{id}/resolve(id=${issue.id})}" method="post"><button>Mark resolved</button></form></td></tr></tbody></table>
+<div class="empty-table success-empty" th:if="${#lists.isEmpty(issues)}"><span class="empty-check" aria-hidden="true">✓</span><p>No open issues in the latest scan.</p><span>Your local feed checks are clear.</span></div></section>
+</main></body></html>

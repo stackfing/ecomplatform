@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Products')}"></head>
+<body><nav th:replace="~{fragments :: nav('products')}"></nav><main>
+<header class="page-header"><div><p class="eyebrow">SHOPIFY / CATALOG</p><h1>Products</h1><p class="page-description">Your Shopify product master data, inventory, pricing, and synchronization status.</p></div>
+<form th:action="@{/products/sync}" method="post"><button class="primary">Queue Shopify sync <span aria-hidden="true">↻</span></button></form></header>
+<p class="notice" th:if="${param.sync}">Sync queued. Shopify must be enabled and configured.</p>
+<section class="panel table-panel"><div class="section-heading"><div><p class="panel-kicker">PRODUCT MASTER DATA</p><h2>Catalog</h2></div><span class="panel-meta" th:text="|${#lists.size(products)} products|">0 products</span></div>
+<table><thead><tr><th>Title</th><th>SKU</th><th>Price</th><th>Inventory</th><th>Status</th><th>Updated</th></tr></thead>
+<tbody><tr th:each="product : ${products}"><td><span class="table-primary" th:text="${product.title}">Product</span></td><td><code th:text="${product.sku}">SKU</code></td>
+<td class="numeric" th:text="${product.currency + ' ' + product.price}">USD 0</td><td class="numeric" th:text="${product.inventory}">0</td>
+<td><span class="status" th:attr="data-status=${product.status}" th:text="${product.status}">active</span></td><td class="muted" th:text="${#temporals.format(product.updatedAt, 'yyyy-MM-dd HH:mm')}">date</td></tr></tbody></table>
+<div class="empty-table" th:if="${#lists.isEmpty(products)}"><p>No products in the catalog.</p><span>Configure Shopify and queue a sync to get started.</span></div></section>
+</main></body></html>

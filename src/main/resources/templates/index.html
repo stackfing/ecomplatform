@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('dashboard')}"></nav>
+<main>
+    <header class="page-header">
+        <div><p class="eyebrow">OPERATIONS OVERVIEW</p><h1>Good to see you.</h1><p class="page-description">Monitor your content pipeline, product catalog, and optimization work from one place.</p></div>
+        <a class="button primary" th:href="@{/contents}"><span aria-hidden="true">＋</span> Create content</a>
+    </header>
+    <section class="stats" aria-label="System totals">
+        <div><span class="stat-label">Products</span><strong th:text="${productCount}">0</strong><span class="stat-foot">Shopify product master data</span></div>
+        <div><span class="stat-label">SEO keywords</span><strong th:text="${keywordCount}">0</strong><span class="stat-foot">English search opportunities</span></div>
+        <div><span class="stat-label">Open Feed issues</span><strong th:text="${openIssueCount}">0</strong><span class="stat-foot">Rules requiring attention</span></div>
+        <div><span class="stat-label">Content tasks</span><strong th:text="${contentCount}">0</strong><span class="stat-foot">Across all model workflows</span></div>
+        <div><span class="stat-label">Running jobs</span><strong th:text="${runningJobs}">0</strong><span class="stat-foot"><i class="queue-dot"></i> Active background work</span></div>
+    </section>
+    <section class="panel table-panel">
+        <div class="section-heading"><div><p class="panel-kicker">MODELHUB</p><h2>Recent content tasks</h2></div><a class="text-link" th:href="@{/contents}">Open review inbox <span aria-hidden="true">→</span></a></div>
+        <table><thead><tr><th>Title</th><th>Type</th><th>Round</th><th>Status</th></tr></thead>
+        <tbody><tr th:each="item : ${contents}">
+            <td><a class="table-primary-link" th:href="@{/contents/{id}(id=${item.id})}" th:text="${item.title}">Title</a></td>
+            <td th:text="${item.type}">BLOG</td><td th:text="${item.generationRound}">1</td>
+            <td><span class="status" th:attr="data-status=${item.status}" th:text="${item.status}">GENERATING</span></td>
+        </tr></tbody></table>
+        <div class="empty-table" th:if="${#lists.isEmpty(contents)}"><p>No content tasks yet.</p><a th:href="@{/contents}">Create your first multi-model task</a></div>
+    </section>
+</main>
+</body></html>
